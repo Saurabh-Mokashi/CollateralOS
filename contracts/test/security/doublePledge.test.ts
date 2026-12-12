@@ -1,9 +1,9 @@
 import { expect } from "chai";
 import { ethers } from "hardhat";
 import { loadFixture } from "@nomicfoundation/hardhat-network-helpers";
-import { deployAll } from "../helpers/fixtures";
+import { deployAll, mintDemoAsset, USDC, GPU_H100 } from "../helpers/fixtures";
+import { latest } from "../helpers/time";
 
-const GPU_H100 = ethers.keccak256(ethers.toUtf8Bytes("GPU_H100"));
 const FIVE_YEARS = 5 * 365 * 24 * 60 * 60;
 
 function makeAsset() {
@@ -119,5 +119,100 @@ describe("Security: double pledge", function () {
 
     expect(await registry.ownerOf(tokenId)).to.equal(loanA.address);
     expect(await registry.lienHolder(tokenId)).to.equal(loanA.address);
+  });
+
+  it("second createLoan on the same NFT reverts AlreadyEncumbered", async function () {
+    const c = await deployAll();
+    const collateralId = await mintDemoAsset(c, c.borrower);
+    await c.oracle.setMarketIndex(GPU_H100, 10_000);
+    await c.registry.connect(c.borrower).approve(await c.factory.getAddress(), collateralId);
+
+    const now = await latest();
+    const params = {
+      collateralId,
+      principal: USDC(1_000_000),
+      aprBps: 1000,
+      numPeriods: 12,
+      periodLength: 86_400,
+      gracePeriod: 86_400,
+      maxLtvBps: 8000,
+      originationMaxLtvBps: 7000,
+      curePeriod: 86_400,
+      fundingDeadline: now + 86_400,
+      minTicket: USDC(10_000),
+      reserveTarget: 0n,
+      agreementHash: ethers.id("double-pledge"),
+    };
+
+    // Lien while borrower still owns: factory hits AlreadyEncumbered before escrow.
+    await c.registry.setLien(collateralId, await c.lenderA.getAddress());
+    await expect(c.factory.connect(c.borrower).createLoan(params)).to.be.revertedWithCustomError(
+      c.factory,
+      "AlreadyEncumbered"
+    );
+
+    await c.registry.connect(c.lenderA).releaseLien(collateralId);
+    await c.factory.connect(c.borrower).createLoan(params);
+
+    // After escrow the borrower no longer owns the NFT; a second create is still blocked.
+    await expect(c.factory.connect(c.borrower).createLoan(params)).to.be.revertedWithCustomError(
+      c.factory,
+      "NotCollateralOwner"
+    );
+    expect(await c.registry.lienHolder(collateralId)).to.not.equal(ethers.ZeroAddress);
+  });
+
+  it("borrower cannot transfer an escrowed NFT after createLoan", async function () {
+    const c = await deployAll();
+    const collateralId = await mintDemoAsset(c, c.borrower);
+    await c.oracle.setMarketIndex(GPU_H100, 10_000);
+    await c.registry.connect(c.borrower).approve(await c.factory.getAddress(), collateralId);
+
+    const now = await latest();
+    const tx = await c.factory.connect(c.borrower).createLoan({
+      collateralId,
+      principal: USDC(1_000_000),
+      aprBps: 1000,
+      numPeriods: 12,
+      periodLength: 86_400,
+      gracePeriod: 86_400,
+      maxLtvBps: 8000,
+      originationMaxLtvBps: 7000,
+      curePeriod: 86_400,
+      fundingDeadline: now + 86_400,
+      minTicket: USDC(10_000),
+      reserveTarget: 0n,
+      agreementHash: ethers.id("escrow-transfer"),
+    });
+    const receipt = await tx.wait();
+    const created = receipt!.logs
+      .map((l) => {
+        try {
+          return c.factory.interface.parseLog({ topics: [...l.topics], data: l.data });
+        } catch {
+          return null;
+        }
+      })
+      .find((e) => e && e.name === "LoanCreated");
+    const loanAddr = created!.args.loan as string;
+
+    expect(await c.registry.ownerOf(collateralId)).to.equal(loanAddr);
+    expect(await c.registry.lienHolder(collateralId)).to.equal(loanAddr);
+
+    await expect(
+      c.registry
+        .connect(c.borrower)
+        .transferFrom(loanAddr, await c.lenderA.getAddress(), collateralId)
+    ).to.be.reverted;
+
+    await expect(
+      c.registry
+        .connect(c.borrower)
+        ["safeTransferFrom(address,address,uint256)"](
+          loanAddr,
+          await c.lenderA.getAddress(),
+          collateralId
+        )
+    ).to.be.reverted;
   });
 });

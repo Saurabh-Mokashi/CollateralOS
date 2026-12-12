@@ -8,6 +8,7 @@ import type {
   AssetBackedLoan,
   LoanVault,
   LoanShareToken,
+  ShareMarket,
 } from "../../typechain-types";
 
 export const GPU_H100 = ethers.keccak256(ethers.toUtf8Bytes("GPU_H100"));
@@ -21,6 +22,7 @@ export interface DeployedContracts {
   loanImpl: AssetBackedLoan;
   vaultImpl: LoanVault;
   shareImpl: LoanShareToken;
+  shareMarket: ShareMarket;
   deployer: Signer;
   borrower: Signer;
   lenderA: Signer;
@@ -64,6 +66,9 @@ export async function deployAll(): Promise<DeployedContracts> {
   const usdc = await ethers.deployContract("MockUSDC");
   await usdc.waitForDeployment();
 
+  const shareMarket = await ethers.deployContract("ShareMarket", [await usdc.getAddress()]);
+  await shareMarket.waitForDeployment();
+
   const registry = await ethers.deployContract("CollateralRegistry");
   await registry.waitForDeployment();
 
@@ -101,6 +106,7 @@ export async function deployAll(): Promise<DeployedContracts> {
     loanImpl,
     vaultImpl,
     shareImpl,
+    shareMarket,
     deployer,
     borrower,
     lenderA,

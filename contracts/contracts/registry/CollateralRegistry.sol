@@ -23,6 +23,7 @@ contract CollateralRegistry is ERC721, AccessControl, ICollateralRegistry {
     ///      remaining invalid inputs without falling back to revert strings.
     error InvalidLoan();
     error NotLienHolder();
+    error InvalidResidualBps();
 
     mapping(uint256 => Asset) private _assets;
 
@@ -42,6 +43,7 @@ contract CollateralRegistry is ERC721, AccessControl, ICollateralRegistry {
         address owner,
         Asset calldata a
     ) external override onlyRole(REGISTRAR_ROLE) returns (uint256 tokenId) {
+        if (a.residualBps > 10_000) revert InvalidResidualBps();
         tokenId = _nextTokenId++;
         _assets[tokenId] = a;
         _safeMint(owner, tokenId);

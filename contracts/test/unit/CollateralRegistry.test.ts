@@ -126,6 +126,18 @@ describe("CollateralRegistry", function () {
         .withArgs(other.address, await registry.REGISTRAR_ROLE());
     });
 
+    it("reverts when residualBps is above 10_000", async function () {
+      const { registry, registrar, borrower } = await loadFixture(deployRegistryFixture);
+
+      await expect(
+        registry.connect(registrar).mintAsset(borrower.address, makeAsset({ residualBps: 10_001 }))
+      ).to.be.revertedWithCustomError(registry, "InvalidResidualBps");
+
+      await expect(
+        registry.connect(registrar).mintAsset(borrower.address, makeAsset({ residualBps: 10_000 }))
+      ).to.emit(registry, "AssetMinted");
+    });
+
     it("lets the admin grant and revoke the registrar role", async function () {
       const { registry, admin, borrower, other } = await loadFixture(deployRegistryFixture);
       const role = await registry.REGISTRAR_ROLE();

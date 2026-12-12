@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import { ethers } from "hardhat";
 import { loadFixture, time } from "@nomicfoundation/hardhat-network-helpers";
-import { deployAll } from "../helpers/fixtures";
+import { deployAll, createFundedLoan, createLoanOnly, USDC } from "../helpers/fixtures";
 import type { ValuationOracle } from "../../typechain-types";
 
 const GPU_H100 = ethers.keccak256(ethers.toUtf8Bytes("GPU_H100"));
@@ -122,5 +122,26 @@ describe("Security: stale oracle", function () {
       oracle,
       "StalePrice"
     );
+  });
+
+  it("activate reverts when the oracle price is stale", async function () {
+    const c = await deployAll();
+    const { loan } = await createLoanOnly(c, {
+      deposits: [USDC(3_000_000), USDC(2_000_000), USDC(1_000_000)],
+      activate: false,
+    });
+
+    await time.increase(DAY + 1);
+
+    await expect(loan.activate()).to.be.revertedWithCustomError(c.oracle, "StalePrice");
+  });
+
+  it("checkCovenant reverts when the oracle price is stale", async function () {
+    const c = await deployAll();
+    const { loan } = await createFundedLoan(c);
+
+    await time.increase(DAY + 1);
+
+    await expect(loan.checkCovenant()).to.be.revertedWithCustomError(c.oracle, "StalePrice");
   });
 });

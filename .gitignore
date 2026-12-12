@@ -10,6 +10,9 @@ typechain-types/
 coverage/
 coverage.json
 
+# Local Slither venv
+contracts/.slither-venv/
+
 # Environment
 .env
 .env.*

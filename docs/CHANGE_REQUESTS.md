@@ -113,3 +113,31 @@ returned, leftover reserve to borrower, status `Repaid`).
 
 Any finite amount above debt still reverts `Overpayment()`. `amount == 0` still reverts
 `ZeroAmount()`. Exact-amount same-transaction payoff (e.g. via `RepayHelper`) remains valid.
+
+## CR-7: Reject `residualBps` above 10_000 on mint
+
+**Requested by:** WS3 (security)
+**Affects:** none (implementation-only on `CollateralRegistry`; interface unchanged)
+**Status:** Applied.
+
+`mintAsset` previously stored any `uint16` residual. Values above `10_000` make
+`ValuationOracle.valueOf` underflow on `10_000 - residualBps`. The registry now reverts
+`InvalidResidualBps()` when `a.residualBps > 10_000`. Exact `10_000` (no depreciation) remains
+valid.
+
+## CR-8: Expose listing ids alongside `listingsFor`
+
+**Requested by:** WS3 (market)
+**Affects:** none (implementation-only on `ShareMarket`; `IShareMarket` unchanged)
+**Status:** Pending owner approval.
+
+`listingsFor(address shareToken)` returns `Listing` structs without their ids, so a frontend
+cannot call `buy(id)` or `cancel(id)` for a listing it just read. `ShareMarket` adds:
+
+```solidity
+function listingIdsFor(address shareToken) external view returns (uint256[] memory);
+```
+
+The returned ids are in the same order as the entries from `listingsFor`, including inactive
+listings. If approved, the function should be promoted to `IShareMarket` in a future interface
+revision.

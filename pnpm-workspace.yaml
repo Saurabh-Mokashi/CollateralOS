@@ -3,9 +3,13 @@ packages:
   - frontend
 
 allowBuilds:
-  keccak: set this to true or false
-  secp256k1: set this to true or false
+  bufferutil: false
+  keccak: true
+  secp256k1: true
+  utf-8-validate: false
 
 onlyBuiltDependencies:
+  - bufferutil
   - keccak
   - secp256k1
+  - utf-8-validate
