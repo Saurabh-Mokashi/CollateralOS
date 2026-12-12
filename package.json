@@ -1,0 +1,12 @@
+{
+  "name": "collateralos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Programmable asset-backed lending with tokenized loan shares",
+  "scripts": {
+    "compile": "pnpm --filter @collateralos/contracts compile",
+    "test": "pnpm --filter @collateralos/contracts test",
+    "coverage": "pnpm --filter @collateralos/contracts coverage"
+  },
+  "packageManager": "pnpm@11.25.0"
+}
