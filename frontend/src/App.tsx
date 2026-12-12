@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { WagmiProvider } from 'wagmi'
 import { createWagmiConfig } from './config/wagmi'
+import { DEMO_ACCOUNTS } from './config/hardhatAccounts'
 import { Layout } from './components/Layout'
 import { Dashboard } from './pages/Dashboard'
 import { CreateLoan } from './pages/CreateLoan'
@@ -11,9 +12,30 @@ import { Market } from './pages/Market'
 import { OracleAdmin } from './pages/OracleAdmin'
 
 const queryClient = new QueryClient()
+const ACCOUNT_STORAGE_KEY = 'collateralos.accountIndex'
+
+function loadAccountIndex(): number {
+  try {
+    const stored = window.localStorage.getItem(ACCOUNT_STORAGE_KEY)
+    if (stored === null) return 0
+    const parsed = Number(stored)
+    if (!Number.isInteger(parsed) || parsed < 0 || parsed >= DEMO_ACCOUNTS.length) return 0
+    return parsed
+  } catch {
+    return 0
+  }
+}
 
 export default function App() {
-  const [accountIndex, setAccountIndex] = useState(0)
+  const [accountIndex, setAccountIndexState] = useState(loadAccountIndex)
+  const setAccountIndex = (index: number) => {
+    setAccountIndexState(index)
+    try {
+      window.localStorage.setItem(ACCOUNT_STORAGE_KEY, String(index))
+    } catch {
+      // Ignore unavailable storage so the switcher still works in-session.
+    }
+  }
   const config = useMemo(() => createWagmiConfig(accountIndex), [accountIndex])
 
   return (

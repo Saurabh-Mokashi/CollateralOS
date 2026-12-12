@@ -365,7 +365,7 @@ export function LoanDetail() {
           <p className="text-ink-muted">
             Reserve {reserve !== undefined ? formatUsdc(reserve) : '…'}
           </p>
-          {nextDue ? (
+          {nextDue && (status === 2 || status === 3) ? (
             <p className="mt-1 text-xs text-ink-muted">
               Next due {new Date(Number(nextDue) * 1000).toLocaleString()}
             </p>
@@ -487,17 +487,21 @@ export function LoanDetail() {
 
         <ActionCard title="Covenant / recovery">
           <div className="flex flex-wrap gap-2">
-            <Btn
-              onClick={() => void onCheckCovenant()}
-              disabled={!!busy || isPending}
-              label={busy === 'covenant' ? 'Checking…' : 'Check covenant'}
-            />
-            <Btn
-              onClick={() => void onDeclareDefault()}
-              disabled={!!busy || isPending || status !== 3}
-              label={busy === 'default' ? 'Declaring…' : 'Declare default'}
-              tone="danger"
-            />
+            {status === 2 || status === 3 ? (
+              <Btn
+                onClick={() => void onCheckCovenant()}
+                disabled={!!busy || isPending}
+                label={busy === 'covenant' ? 'Checking…' : 'Check covenant'}
+              />
+            ) : null}
+            {status === 3 ? (
+              <Btn
+                onClick={() => void onDeclareDefault()}
+                disabled={!!busy || isPending}
+                label={busy === 'default' ? 'Declaring…' : 'Declare default'}
+                tone="danger"
+              />
+            ) : null}
           </div>
           {status === 4 ? (
             <div className="mt-4 space-y-2">

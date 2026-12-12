@@ -33,6 +33,12 @@ export function parseUsdcInput(value: string): bigint {
   return parseUnits(cleaned, USDC_DECIMALS)
 }
 
+export function parseSharesInput(value: string): bigint {
+  const cleaned = value.replace(/,/g, '').trim()
+  if (!cleaned) return 0n
+  return parseUnits(cleaned, SHARE_DECIMALS)
+}
+
 export function parseSharePriceInput(value: string): bigint {
   const cleaned = value.replace(/,/g, '').trim()
   if (!cleaned) return 0n

@@ -164,6 +164,20 @@ async function main() {
   const status = await loan.status();
   const borrowerBal = await usdc.balanceOf(await borrower.getAddress());
   console.log(`activated; status=${status} borrower mUSDC=${borrowerBal}`);
+
+  // Move one period past activation so the first interest and principal are due at step 5.
+  await network.provider.send("evm_increaseTime", [PERIOD_LENGTH]);
+  await network.provider.send("evm_mine", []);
+
+  // Refresh the index at the new timestamp so the collateral price stays fresh.
+  await (await oracle.connect(registrar).setMarketIndex(GPU_H100, 10_000)).wait();
+  console.log(`advanced chain by ${PERIOD_LENGTH}s and refreshed GPU_H100 index to 10_000`);
+
+  const accruedInterest = await loan.accruedInterest();
+  const scheduledPrincipal = await loan.scheduledPrincipalDue();
+  console.log(`accrued interest due: ${ethers.formatUnits(accruedInterest, 6)} mUSDC`);
+  console.log(`scheduled principal due: ${ethers.formatUnits(scheduledPrincipal, 6)} mUSDC`);
+
   console.log("demo-seed complete (Section 8 steps 1-4). Live clicks start at step 5.");
 }
 

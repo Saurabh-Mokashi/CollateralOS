@@ -10,7 +10,7 @@ import { abis } from '../config/contracts'
 import { useDeployments } from '../hooks/useDeployments'
 import { NotDeployed } from '../components/NotDeployed'
 import { shortAddress } from '../config/hardhatAccounts'
-import { formatShares, formatUsdc, parseSharePriceInput, parseUsdcInput } from '../lib/format'
+import { formatShares, formatUsdc, parseSharePriceInput, parseSharesInput } from '../lib/format'
 
 type Listing = {
   seller: Address
@@ -140,7 +140,7 @@ export function Market() {
     setError(null)
     setBusy(true)
     try {
-      const amount = parseUsdcInput(listAmount)
+      const amount = parseSharesInput(listAmount)
       const pricePerShare = parseSharePriceInput(listPrice)
       await approveShares(amount)
       const hash = await writeContractAsync({
@@ -163,7 +163,7 @@ export function Market() {
     setError(null)
     setBusy(true)
     try {
-      const amount = parseUsdcInput(buyAmounts[id] || String(Number(listing.amount) / 1e6))
+      const amount = parseSharesInput(buyAmounts[id] || String(Number(listing.amount) / 1e6))
       const total = (amount * listing.pricePerShare) / 1_000_000n
       await approveUsdc(total)
       const hash = await writeContractAsync({
@@ -248,7 +248,7 @@ export function Market() {
         className="grid gap-3 rounded-xl border border-line bg-panel p-5 sm:grid-cols-3"
       >
         <label className="text-sm">
-          Amount (share units, 6dp)
+          Shares
           <input
             value={listAmount}
             onChange={(e) => setListAmount(e.target.value)}
@@ -309,7 +309,7 @@ export function Market() {
                           onChange={(e) =>
                             setBuyAmounts((prev) => ({ ...prev, [l.id]: e.target.value }))
                           }
-                          placeholder="amount"
+                          placeholder="shares"
                           className="w-28 rounded border border-line bg-surface px-2 py-1 font-mono text-xs"
                         />
                         <button
