@@ -19,7 +19,7 @@ export function CureCountdown({ cureDeadline }: { cureDeadline: bigint | undefin
       </p>
       <p className="mt-2 text-sm text-ink-muted">
         {expired
-          ? 'Cure window has ended. Anyone may declare default.'
+          ? 'Cure window has ended. Default can be declared.'
           : `${remaining}s remaining before default can be declared.`}
       </p>
     </div>
