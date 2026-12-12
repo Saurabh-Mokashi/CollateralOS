@@ -6,6 +6,9 @@ artifacts/
 cache/
 typechain-types/
 
+# Frontend build output
+frontend/dist/
+
 # Coverage
 coverage/
 coverage.json
