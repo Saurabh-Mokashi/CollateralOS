@@ -7,7 +7,11 @@
     "compile": "hardhat compile",
     "test": "hardhat test",
     "coverage": "hardhat coverage",
-    "gas-report": "REPORT_GAS=true hardhat test",
+    "gas-report": "hardhat run scripts/gas-report.ts",
+    "deploy": "hardhat run scripts/deploy.ts",
+    "deploy:local": "hardhat run scripts/deploy.ts --network localhost",
+    "demo-seed": "hardhat run scripts/demo-seed.ts --network localhost",
+    "node": "hardhat node",
     "clean": "hardhat clean"
   },
   "dependencies": {
@@ -26,6 +30,7 @@
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.20.8",
     "chai": "^4.5.0",
+    "dotenv": "^18.0.10",
     "ethers": "^6.17.0",
     "hardhat": "^2.30.0",
     "hardhat-gas-reporter": "^2.3.0",

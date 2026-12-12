@@ -6,7 +6,13 @@
   "scripts": {
     "compile": "pnpm --filter @collateralos/contracts compile",
     "test": "pnpm --filter @collateralos/contracts test",
-    "coverage": "pnpm --filter @collateralos/contracts coverage"
+    "coverage": "pnpm --filter @collateralos/contracts coverage",
+    "node": "pnpm --filter @collateralos/contracts exec hardhat node",
+    "deploy:local": "pnpm --filter @collateralos/contracts exec hardhat run scripts/deploy.ts --network localhost",
+    "demo:seed": "pnpm --filter @collateralos/contracts exec hardhat run scripts/demo-seed.ts --network localhost",
+    "gas:report": "pnpm --filter @collateralos/contracts exec hardhat run scripts/gas-report.ts",
+    "frontend:dev": "pnpm --filter frontend dev",
+    "frontend:build": "pnpm --filter frontend build"
   },
   "packageManager": "pnpm@11.25.0"
 }
