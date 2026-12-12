@@ -97,7 +97,7 @@ interest snapshot at each `dueDate(k)`.
 
 OpenZeppelin 5.6.1 `Bytes.sol` uses the `mcopy` opcode, which solc 0.8.24 rejects. The config
 now compiles with solc 0.8.28 and `evmVersion: "cancun"`. Contract pragmas stay `^0.8.24`.
-**Status:** Pending owner approval.
+**Status:** Approved by owner.
 
 ## CR-6: `repay(type(uint256).max)` means full payoff (Aave convention)
 
@@ -129,7 +129,7 @@ valid.
 
 **Requested by:** WS3 (market)
 **Affects:** none (implementation-only on `ShareMarket`; `IShareMarket` unchanged)
-**Status:** Pending owner approval.
+**Status:** Approved by owner.
 
 `listingsFor(address shareToken)` returns `Listing` structs without their ids, so a frontend
 cannot call `buy(id)` or `cancel(id)` for a listing it just read. `ShareMarket` adds:
