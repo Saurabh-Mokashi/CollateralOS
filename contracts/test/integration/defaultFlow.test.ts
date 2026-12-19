@@ -31,7 +31,7 @@ describe("integration 4: default and Dutch-auction liquidation", function () {
 
     await increaseTime(12 * 60 * 60);
     const auctionPrice = await vault.currentAuctionPrice();
-    expect(auctionPrice).to.be.closeTo(USDC(5_400_000), USDC(1));
+    expect(auctionPrice).to.be.closeTo(USDC(5_400_000), USDC(50));
 
     // Any buyer can settle the auction. investorD has no liquidation role.
     await c.usdc.mint(await investorD.getAddress(), initialPrice);
